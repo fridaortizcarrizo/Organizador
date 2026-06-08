@@ -1,0 +1,2224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ritual · Fri & Fab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --cream:#F4EDE0;
+  --cream-deep:#EBE0CC;
+  --bone:#FBF7EE;
+  --brown:#3D2914;
+  --brown-soft:#5C3D1F;
+  --brown-line:#8B6F4E;
+  --orange:#D9622B;
+  --orange-soft:#E89968;
+  --orange-bg:#FBF1E6;
+  --green:#5C7048;
+  --green-soft:#8FA876;
+  --green-bg:#F0F2E8;
+  --ochre:#B8893A;
+  --ochre-soft:#E0C58C;
+  --ochre-bg:#F5EBD1;
+  --gray:#9B8E7A;
+  --gray-soft:#BDB29C;
+  --line:#D9CFB8;
+  --line-soft:#E8DFC8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--cream);
+  color:var(--brown);
+  line-height:1.55;
+  min-height:100vh;
+  padding-bottom:100px;
+}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+
+/* ============ TOPBAR ============ */
+.topbar{
+  background:var(--brown);
+  color:var(--cream);
+  padding:14px 20px;
+  position:sticky;top:0;z-index:50;
+  box-shadow:0 4px 20px rgba(61,41,20,.2);
+}
+.topbar-inner{
+  max-width:1100px;margin:0 auto;
+  display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;
+}
+.brand{
+  font-family:'Fraunces',serif;
+  font-size:20px;font-weight:900;
+  letter-spacing:-0.01em;
+  display:flex;align-items:center;gap:8px;
+}
+.brand em{font-style:italic;font-weight:400;color:var(--orange-soft)}
+.clock-mini{
+  display:flex;gap:18px;align-items:center;flex-wrap:wrap;
+}
+.clock-time{
+  font-family:'Fraunces',serif;
+  font-size:18px;font-weight:700;
+  color:var(--cream);
+  letter-spacing:.02em;
+}
+.clock-doing{
+  display:flex;gap:14px;
+  font-family:'Fraunces',serif;font-style:italic;font-size:13px;
+  color:#d5cab8;
+}
+.clock-doing span{display:inline-flex;align-items:center;gap:6px}
+.clock-doing .who{
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px;letter-spacing:.18em;text-transform:uppercase;
+  font-style:normal;font-weight:600;
+}
+.clock-doing .fab .who{color:var(--orange-soft)}
+.clock-doing .fri .who{color:var(--green-soft)}
+
+/* ============ TABS ============ */
+.tabs{
+  background:var(--bone);
+  border-bottom:1px solid var(--line);
+  padding:0 20px;
+  display:flex;gap:0;overflow-x:auto;
+  position:sticky;top:64px;z-index:49;
+}
+.tab{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+  font-weight:600;
+  padding:14px 22px;
+  color:var(--brown-soft);
+  cursor:pointer;white-space:nowrap;
+  border:none;
+  background:transparent;
+  transition:all .2s ease;
+  border-bottom:2px solid transparent;
+}
+.tab:hover{color:var(--orange);background:rgba(217,98,43,.05)}
+.tab.active{
+  color:var(--brown);
+  border-bottom-color:var(--orange);
+}
+
+/* ============ PANELS ============ */
+.panel{display:none;padding:40px 0 20px;animation:fadeIn .4s ease}
+.panel.active{display:block}
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ============ HERO COMÚN ============ */
+.section-kicker{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--brown-soft);
+  margin-bottom:14px;
+  display:inline-flex;align-items:center;gap:10px;
+}
+.section-kicker::before{content:"";width:24px;height:3px;background:var(--orange);display:inline-block}
+.section-title{
+  font-family:'Fraunces',serif;
+  font-weight:900;
+  font-size:clamp(34px,5vw,52px);
+  line-height:1.05;
+  letter-spacing:-0.02em;
+  margin-bottom:10px;
+  color:var(--brown);
+}
+.section-title em{font-style:italic;font-weight:400;color:var(--orange)}
+.section-lead{
+  font-family:'Fraunces',serif;
+  font-style:italic;
+  font-size:17px;color:var(--brown-soft);
+  max-width:640px;line-height:1.5;
+  margin-bottom:28px;
+}
+
+/* ============ BOTONES ============ */
+.btn{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;letter-spacing:.15em;
+  font-weight:600;
+  padding:12px 24px;
+  border:2px solid var(--brown);
+  background:var(--brown);color:var(--cream);
+  cursor:pointer;
+  transition:all .2s ease;
+  text-transform:uppercase;
+  border-radius:0;
+}
+.btn:hover{background:var(--orange);border-color:var(--orange);transform:translateY(-1px)}
+.btn.ghost{
+  background:transparent;color:var(--brown);
+}
+.btn.ghost:hover{background:var(--brown);color:var(--cream)}
+.btn.orange{border-color:var(--orange);background:var(--orange)}
+.btn.orange:hover{background:#c4541f;border-color:#c4541f}
+.btn.small{padding:8px 16px;font-size:10px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* ============ BANNER RITUAL DOMINICAL ============ */
+.ritual-banner{
+  background:var(--bone);
+  border:1px solid var(--line);
+  border-left:6px solid var(--orange);
+  padding:30px 30px;
+  margin-bottom:30px;
+  position:relative;
+}
+.ritual-banner-inner{
+  display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+}
+.ritual-banner-text{flex:1;min-width:240px}
+.ritual-banner-kicker{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--orange);margin-bottom:8px;font-weight:700;
+}
+.ritual-banner h2{
+  font-family:'Fraunces',serif;
+  font-weight:900;font-style:italic;
+  font-size:28px;line-height:1.1;
+  color:var(--brown);
+  margin-bottom:8px;letter-spacing:-0.01em;
+}
+.ritual-banner p{
+  font-family:'Fraunces',serif;font-style:italic;
+  font-size:15px;color:var(--brown-soft);
+  line-height:1.4;
+}
+
+/* ============ SEMANA · VISTA ============ */
+.semana-header{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  margin-bottom:24px;gap:20px;flex-wrap:wrap;
+}
+.semana-info{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--gray);
+}
+.semana-info strong{color:var(--brown);font-weight:600}
+
+.prioridades-bar{
+  background:var(--bone);
+  border:1px solid var(--line);
+  padding:24px 26px;
+  margin-bottom:30px;
+}
+.prioridades-bar h3{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--brown);margin-bottom:16px;font-weight:600;
+}
+.prioridades-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:14px;
+}
+.prio-card{
+  padding:14px 16px;
+  background:var(--cream);
+  border-left:4px solid;
+  position:relative;
+}
+.prio-card.fab{border-color:var(--orange);background:var(--orange-bg)}
+.prio-card.fri{border-color:var(--green);background:var(--green-bg)}
+.prio-card.compartido{border-color:var(--ochre);background:var(--ochre-bg)}
+.prio-who{
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px;letter-spacing:.15em;text-transform:uppercase;
+  font-weight:700;margin-bottom:4px;
+}
+.prio-card.fab .prio-who{color:var(--orange)}
+.prio-card.fri .prio-who{color:var(--green)}
+.prio-card.compartido .prio-who{color:var(--ochre)}
+.prio-title{
+  font-family:'Fraunces',serif;
+  font-weight:700;font-size:16px;
+  line-height:1.25;letter-spacing:-0.01em;
+  color:var(--brown);
+}
+.prio-why{
+  font-family:'Fraunces',serif;font-style:italic;
+  font-size:13px;color:var(--brown-soft);
+  margin-top:4px;line-height:1.35;
+}
+.intencion-box{
+  margin-top:20px;padding:14px 16px;
+  border-top:1px dashed var(--line);
+  font-family:'Fraunces',serif;font-style:italic;font-size:15px;
+  color:var(--orange);text-align:center;
+}
+
+/* Días de la semana */
+.dias-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:16px;
+}
+.dia-card{
+  background:var(--bone);
+  border:1px solid var(--line);
+  padding:18px 20px;
+  min-height:140px;
+  position:relative;
+}
+.dia-card.hoy{
+  border:2px solid var(--orange);
+  background:var(--cream);
+}
+.dia-card.hoy::before{
+  content:'HOY';
+  position:absolute;top:-11px;right:14px;
+  background:var(--orange);color:white;
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px;letter-spacing:.18em;font-weight:600;
+  padding:3px 8px;
+}
+.dia-head{
+  display:flex;justify-content:space-between;align-items:baseline;
+  margin-bottom:12px;
+  padding-bottom:10px;
+  border-bottom:1px dashed var(--line);
+}
+.dia-nombre{
+  font-family:'Fraunces',serif;
+  font-weight:700;font-size:18px;
+  letter-spacing:-0.01em;color:var(--brown);
+}
+.dia-fecha{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;color:var(--gray);
+  letter-spacing:.05em;
+}
+.bloque-row{
+  display:flex;gap:10px;align-items:flex-start;
+  padding:8px 0;
+  border-bottom:1px dotted var(--line-soft);
+  font-size:13px;
+  position:relative;
+}
+.bloque-row:last-child{border-bottom:none}
+.bloque-hora{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;font-weight:600;
+  color:var(--brown-soft);
+  white-space:nowrap;
+  min-width:80px;
+}
+.bloque-body{flex:1;min-width:0}
+.bloque-titulo{
+  font-family:'Fraunces',serif;
+  font-weight:600;font-size:14px;
+  line-height:1.2;color:var(--brown);
+}
+.bloque-nota{
+  font-family:'Fraunces',serif;font-style:italic;
+  font-size:12px;color:var(--brown-soft);
+  margin-top:2px;
+}
+.bloque-dot{
+  width:8px;height:8px;border-radius:50%;
+  margin-top:5px;flex-shrink:0;
+}
+.bloque-dot.fab{background:var(--orange)}
+.bloque-dot.fri{background:var(--green)}
+.bloque-dot.compartido{background:var(--ochre)}
+.bloque-delete{
+  background:transparent;border:none;cursor:pointer;
+  color:var(--gray);font-size:14px;
+  padding:0 4px;opacity:0;transition:opacity .15s;
+}
+.bloque-row:hover .bloque-delete{opacity:1}
+.bloque-delete:hover{color:var(--orange)}
+.dia-add{
+  margin-top:10px;
+  background:transparent;border:1px dashed var(--line);
+  padding:8px;width:100%;cursor:pointer;
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--gray);
+  transition:all .15s;
+}
+.dia-add:hover{border-color:var(--orange);color:var(--orange);background:var(--bone)}
+.dia-empty{
+  font-family:'Fraunces',serif;font-style:italic;
+  font-size:13px;color:var(--gray);
+  text-align:center;padding:14px 0;
+}
+
+/* ============ HOY · VISTA ============ */
+.hoy-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+  margin-bottom:30px;
+}
+.hoy-col{
+  background:var(--bone);
+  border:1px solid var(--line);
+  padding:24px 26px;
+}
+.hoy-col h3{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  font-weight:700;margin-bottom:14px;
+  padding-bottom:10px;
+  border-bottom:1px solid var(--line);
+}
+.hoy-col.fab h3{color:var(--orange)}
+.hoy-col.fri h3{color:var(--green)}
+
+.bloque-mini{
+  padding:10px 0;
+  border-bottom:1px dotted var(--line-soft);
+  display:flex;gap:10px;align-items:flex-start;
+  position:relative;
+}
+.bloque-mini.now{
+  background:var(--brown);
+  color:var(--cream);
+  margin:0 -16px;padding:12px 16px;
+  border-left:4px solid var(--orange);
+}
+.bloque-mini.now.fri{border-left-color:var(--green)}
+.bloque-mini:last-child{border-bottom:none}
+.bloque-mini-hora{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;font-weight:600;
+  color:var(--brown-soft);
+  white-space:nowrap;min-width:80px;
+}
+.bloque-mini.now .bloque-mini-hora{color:var(--orange-soft)}
+.bloque-mini.now.fri .bloque-mini-hora{color:var(--green-soft)}
+.bloque-mini-title{
+  font-family:'Fraunces',serif;
+  font-weight:600;font-size:14px;
+  line-height:1.2;color:var(--brown);
+}
+.bloque-mini.now .bloque-mini-title{color:var(--cream)}
+.bloque-mini-nota{
+  font-family:'Fraunces',serif;font-style:italic;
+  font-size:12px;color:var(--brown-soft);
+  margin-top:2px;
+}
+.bloque-mini.now .bloque-mini-nota{color:#d5cab8}
+
+/* Rituales hoy */
+.rituales-hoy{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+  margin-top:30px;
+}
+.ritual-block{
+  background:var(--bone);
+  border:1px solid var(--line);
+  padding:24px 26px;
+}
+.ritual-block h3{
+  font-family:'Fraunces',serif;
+  font-weight:700;font-style:italic;font-size:22px;
+  margin-bottom:16px;color:var(--brown);
+  letter-spacing:-0.01em;
+}
+.ritual-block h3 em{color:var(--orange);font-style:italic;font-weight:400}
+.ritual-section{margin-bottom:18px}
+.ritual-section:last-child{margin-bottom:0}
+.ritual-section-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--gray);font-weight:700;
+  margin-bottom:8px;
+  padding-bottom:4px;
+  border-bottom:1px dashed var(--line);
+}
+.ritual-section-label.fab{color:var(--orange)}
+.ritual-section-label.fri{color:var(--green)}
+.ritual-section-label.compartido{color:var(--ochre)}
+.ritual-item{
+  display:flex;gap:10px;align-items:flex-start;
+  padding:7px 0;cursor:pointer;
+  transition:all .15s;
+}
+.ritual-item:hover{padding-left:4px}
+.ritual-item input[type="checkbox"]{
+  appearance:none;-webkit-appearance:none;
+  width:20px;height:20px;
+  border:2px solid var(--brown);
+  background:white;
+  cursor:pointer;
+  margin-top:1px;flex-shrink:0;
+  position:relative;
+  transition:all .15s;
+}
+.ritual-item input[type="checkbox"]:checked{
+  background:var(--green);border-color:var(--green);
+}
+.ritual-item input[type="checkbox"]:checked::after{
+  content:"✓";
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  font-size:13px;font-weight:900;color:white;
+}
+.ritual-item-label{
+  flex:1;font-size:14px;line-height:1.35;
+  transition:all .15s;color:var(--brown);
+}
+.ritual-item.checked .ritual-item-label{
+  text-decoration:line-through;color:var(--gray);
+}
+
+/* ============ RITUALES · CONFIG ============ */
+.rituales-config{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:24px;
+}
+.ritual-momento{
+  background:var(--bone);
+  border:1px solid var(--line);
+  padding:28px 30px;
+}
+.ritual-momento-title{
+  font-family:'Fraunces',serif;
+  font-weight:900;font-style:italic;font-size:26px;
+  color:var(--brown);margin-bottom:6px;
+  letter-spacing:-0.02em;
+}
+.ritual-momento-title em{color:var(--orange);font-weight:400}
+.ritual-momento-lead{
+  font-family:'Fraunces',serif;font-style:italic;
+  font-size:13px;color:var(--brown-soft);
+  margin-bottom:22px;
+}
+.ritual-list-config{margin-bottom:24px}
+.ritual-list-config-head{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  font-weight:700;margin-bottom:10px;
+  padding-bottom:6px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.ritual-list-config-head.compartido{color:var(--ochre)}
+.ritual-list-config-head.fab{color:var(--orange)}
+.ritual-list-config-head.fri{color:var(--green)}
+.ritual-config-item{
+  display:flex;gap:8px;align-items:center;
+  padding:6px 0;font-size:13px;
+}
+.ritual-config-item input[type="text"]{
+  flex:1;border:none;background:transparent;
+  font-family:'Inter',sans-serif;font-size:13px;
+  color:var(--brown);padding:4px 0;
+  border-bottom:1px solid transparent;
+}
+.ritual-config-item input[type="text"]:focus{
+  outline:none;border-bottom-color:var(--line);
+}
+.ritual-config-del{
+  background:transparent;border:none;cursor:pointer;
+  color:var(--gray);font-size:14px;padding:0 4px;
+}
+.ritual-config-del:hover{color:var(--orange)}
+.ritual-add-form{
+  display:flex;gap:6px;margin-top:8px;
+}
+.ritual-add-input{
+  flex:1;
+  padding:8px 10px;
+  border:1px solid var(--line);
+  background:white;
+  font-family:'Inter',sans-serif;font-size:12px;
+  color:var(--brown);
+}
+.ritual-add-input:focus{outline:none;border-color:var(--orange)}
+.ritual-add-btn{
+  padding:8px 12px;
+  background:var(--green);color:white;border:none;
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  letter-spacing:.1em;cursor:pointer;font-weight:600;
+}
+.ritual-add-btn:hover{background:#4a5c3a}
+
+/* ============ WIZARD MODAL ============ */
+.wizard-overlay{
+  position:fixed;inset:0;
+  background:rgba(61,41,20,.75);
+  z-index:100;
+  display:none;
+  align-items:flex-start;justify-content:center;
+  padding:40px 20px;overflow-y:auto;
+}
+.wizard-overlay.open{display:flex}
+.wizard{
+  background:var(--cream);
+  max-width:820px;width:100%;
+  border:1px solid var(--brown);
+  position:relative;
+  animation:slideUp .4s ease;
+  box-shadow:0 20px 50px rgba(61,41,20,.3);
+}
+.wizard::before{
+  content:"";
+  position:absolute;top:0;left:0;right:0;height:5px;
+  background:linear-gradient(90deg,var(--orange) 0%,var(--orange) 30%,var(--green) 30%,var(--green) 65%,var(--ochre) 65%);
+}
+@keyframes slideUp{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.wizard-head{
+  background:var(--bone);
+  padding:22px 30px 18px;
+  border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:5px;
+}
+.wizard-progress{
+  display:flex;gap:6px;
+}
+.wizard-step-dot{
+  width:30px;height:4px;
+  background:var(--line);
+  transition:background .3s;
+}
+.wizard-step-dot.active{background:var(--orange)}
+.wizard-step-dot.done{background:var(--green)}
+.wizard-close{
+  background:transparent;border:none;cursor:pointer;
+  font-size:24px;color:var(--brown-soft);
+  line-height:1;
+}
+.wizard-close:hover{color:var(--orange)}
+.wizard-body{padding:38px 38px 30px}
+.wizard-step{display:none;animation:fadeIn .3s}
+.wizard-step.active{display:block}
+.wizard-step-kicker{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--brown-soft);
+  display:inline-flex;align-items:center;gap:10px;
+  margin-bottom:10px;font-weight:600;
+}
+.wizard-step-kicker::before{content:"";width:24px;height:3px;background:var(--orange)}
+.wizard-step h2{
+  font-family:'Fraunces',serif;
+  font-weight:900;font-size:32px;
+  line-height:1.05;letter-spacing:-0.02em;
+  margin-bottom:10px;color:var(--brown);
+}
+.wizard-step h2 em{font-style:italic;color:var(--orange);font-weight:400}
+.wizard-step-lead{
+  font-family:'Fraunces',serif;font-style:italic;
+  font-size:16px;color:var(--brown-soft);
+  margin-bottom:26px;line-height:1.4;
+}
+.wizard-foot{
+  padding:18px 30px;
+  background:var(--bone);
+  border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;gap:14px;
+}
+
+/* Step 1: Check-in */
+.checkin-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:20px;
+}
+.checkin-col{
+  padding:22px;
+  background:var(--bone);
+  border-left:4px solid;
+}
+.checkin-col.fab{border-color:var(--orange)}
+.checkin-col.fri{border-color:var(--green)}
+.checkin-col h3{
+  font-family:'Fraunces',serif;
+  font-weight:700;font-size:24px;
+  margin-bottom:18px;letter-spacing:-0.01em;
+  color:var(--brown);
+}
+.checkin-col.fab h3 em{color:var(--orange);font-style:italic;font-weight:400}
+.checkin-col.fri h3 em{color:var(--green);font-style:italic;font-weight:400}
+.slider-group{margin-bottom:16px}
+.slider-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--brown-soft);font-weight:600;margin-bottom:6px;
+  display:flex;justify-content:space-between;
+}
+.slider-label .val{
+  font-family:'Fraunces',serif;
+  font-size:14px;font-weight:700;color:var(--orange);
+}
+.slider-input{
+  width:100%;
+  -webkit-appearance:none;appearance:none;
+  height:6px;
+  background:var(--line);
+  outline:none;
+  border-radius:0;
+}
+.slider-input::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:20px;height:20px;
+  background:var(--orange);
+  cursor:pointer;border-radius:50%;
+  border:2px solid var(--cream);
+}
+.slider-input::-moz-range-thumb{
+  width:20px;height:20px;
+  background:var(--orange);
+  cursor:pointer;border-radius:50%;
+  border:2px solid var(--cream);
+}
+.checkin-col.fri .slider-input::-webkit-slider-thumb{background:var(--green)}
+.checkin-col.fri .slider-input::-moz-range-thumb{background:var(--green)}
+.checkin-col.fri .slider-label .val{color:var(--green)}
+.textarea-field{
+  width:100%;
+  padding:10px 12px;
+  border:1px solid var(--line);
+  background:white;
+  font-family:'Inter',sans-serif;font-size:13px;
+  resize:vertical;min-height:60px;
+  border-radius:0;
+  color:var(--brown);
+}
+.textarea-field:focus{outline:none;border-color:var(--orange)}
+.ciclo-field{
+  display:flex;align-items:center;gap:10px;margin-top:14px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--brown-soft);
+}
+.ciclo-field input{
+  width:60px;padding:5px 8px;
+  border:1px solid var(--line);background:white;
+  font-family:'Inter',sans-serif;font-size:13px;
+  text-align:center;color:var(--brown);
+}
+
+/* Step 2: Brain dump */
+.dump-tabs{
+  display:flex;gap:0;
+  border-bottom:2px solid var(--line);
+  margin-bottom:20px;
+}
+.dump-tab{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;letter-spacing:.15em;text-transform:uppercase;
+  padding:10px 18px;
+  background:transparent;border:none;cursor:pointer;
+  color:var(--gray);font-weight:600;
+  border-bottom:3px solid transparent;
+  margin-bottom:-2px;
+}
+.dump-tab:hover{color:var(--brown)}
+.dump-tab.active{color:var(--brown);border-bottom-color:var(--brown)}
+.dump-tab.fab.active{color:var(--orange);border-bottom-color:var(--orange)}
+.dump-tab.fri.active{color:var(--green);border-bottom-color:var(--green)}
+.dump-tab.compartido.active{color:var(--ochre);border-bottom-color:var(--ochre)}
+.dump-panel{display:none}
+.dump-panel.active{display:block}
+.dump-input-row{
+  display:flex;gap:8px;margin-bottom:16px;
+}
+.dump-input{
+  flex:1;padding:11px 14px;
+  border:1px solid var(--line);background:white;
+  font-family:'Inter',sans-serif;font-size:14px;
+  color:var(--brown);
+}
+.dump-input:focus{outline:none;border-color:var(--orange)}
+.dump-list{
+  list-style:none;
+  max-height:320px;overflow-y:auto;
+  padding-right:6px;
+}
+.dump-list::-webkit-scrollbar{width:6px}
+.dump-list::-webkit-scrollbar-thumb{background:var(--line)}
+.dump-item{
+  display:flex;gap:10px;align-items:center;
+  padding:10px 14px;
+  background:var(--bone);
+  margin-bottom:6px;
+  font-size:14px;
+  border-left:3px solid var(--line);
+  transition:all .15s;
+  color:var(--brown);
+}
+.dump-item.selected{
+  border-left-color:var(--orange);
+  background:var(--orange-bg);
+}
+.dump-item-text{flex:1}
+.dump-item-actions{display:flex;gap:4px}
+.dump-action-btn{
+  background:transparent;border:none;cursor:pointer;
+  color:var(--gray);font-size:14px;padding:2px 6px;
+  font-family:'JetBrains Mono',monospace;letter-spacing:.05em;
+}
+.dump-action-btn:hover{color:var(--orange)}
+.dump-action-btn.star{color:var(--gray)}
+.dump-action-btn.star.active{color:var(--orange);font-weight:700}
+.dump-empty{
+  font-family:'Fraunces',serif;font-style:italic;
+  color:var(--gray);text-align:center;padding:24px;font-size:14px;
+}
+
+/* Step 3: Prioridades */
+.prio-edit-grid{display:grid;gap:18px}
+.prio-edit-section h4{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  font-weight:700;margin-bottom:10px;
+  padding-bottom:6px;
+  border-bottom:1px dashed var(--line);
+  display:flex;justify-content:space-between;
+}
+.prio-edit-section.fab h4{color:var(--orange)}
+.prio-edit-section.fri h4{color:var(--green)}
+.prio-edit-section.compartido h4{color:var(--ochre)}
+.prio-edit-section h4 .count{
+  font-family:'Fraunces',serif;
+  font-style:italic;font-size:14px;
+}
+.prio-edit-item{
+  display:flex;gap:10px;align-items:flex-start;
+  padding:12px 14px;
+  background:var(--bone);
+  margin-bottom:8px;
+  border-left:3px solid var(--line);
+}
+.prio-edit-section.fab .prio-edit-item{border-left-color:var(--orange)}
+.prio-edit-section.fri .prio-edit-item{border-left-color:var(--green)}
+.prio-edit-section.compartido .prio-edit-item{border-left-color:var(--ochre)}
+.prio-edit-item-body{flex:1}
+.prio-edit-item-title{
+  font-family:'Fraunces',serif;font-weight:600;font-size:15px;
+  margin-bottom:6px;color:var(--brown);
+}
+.prio-edit-item-why{
+  width:100%;padding:6px 10px;
+  border:1px dashed var(--line);
+  background:transparent;
+  font-family:'Inter',sans-serif;font-style:italic;
+  font-size:12px;color:var(--brown-soft);
+}
+.prio-edit-item-why:focus{outline:none;border-color:var(--orange);background:white;font-style:normal}
+.prio-edit-item-del{
+  background:transparent;border:none;cursor:pointer;
+  color:var(--gray);font-size:14px;padding:0 4px;
+}
+.prio-edit-item-del:hover{color:var(--orange)}
+.prio-warn{
+  font-family:'Fraunces',serif;font-style:italic;
+  color:var(--brown);font-size:14px;
+  padding:12px 16px;
+  background:var(--orange-bg);
+  border-left:3px solid var(--orange);
+  margin-top:14px;
+}
+.prio-empty-mini{
+  font-family:'Fraunces',serif;font-style:italic;
+  color:var(--gray);font-size:13px;
+  padding:10px 0;
+}
+
+/* Step 4: Bloques */
+.bloques-info{
+  background:var(--bone);
+  padding:14px 18px;margin-bottom:18px;
+  font-family:'Fraunces',serif;font-style:italic;
+  font-size:14px;color:var(--brown-soft);
+  border-left:3px solid var(--green);
+}
+.bloques-info strong{font-style:normal;color:var(--green);font-weight:700}
+.bloques-week-grid{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  gap:8px;
+}
+.bloque-day-cell{
+  background:var(--bone);
+  border:1px solid var(--line);
+  padding:10px 8px;
+  min-height:150px;
+  cursor:pointer;
+  transition:all .15s;
+  display:flex;flex-direction:column;
+}
+.bloque-day-cell:hover{
+  background:var(--cream);
+  border-color:var(--orange);
+}
+.bloque-day-name{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--brown-soft);font-weight:700;
+  text-align:center;
+  padding-bottom:6px;
+  border-bottom:1px dashed var(--line);
+  margin-bottom:6px;
+}
+.bloque-day-cell.hoy{border-color:var(--orange)}
+.bloque-day-cell.hoy .bloque-day-name{color:var(--orange)}
+.bloque-day-content{flex:1;display:flex;flex-direction:column;gap:4px}
+.bloque-chip{
+  font-size:10px;
+  padding:4px 5px;
+  border-left:3px solid;
+  background:white;
+  line-height:1.2;
+}
+.bloque-chip.fab{border-color:var(--orange)}
+.bloque-chip.fri{border-color:var(--green)}
+.bloque-chip.compartido{border-color:var(--ochre)}
+.bloque-chip-time{
+  font-family:'JetBrains Mono',monospace;
+  font-size:8px;color:var(--gray);font-weight:600;
+}
+.bloque-chip-title{
+  font-family:'Fraunces',serif;
+  font-weight:600;font-size:10px;
+  margin-top:1px;line-height:1.15;color:var(--brown);
+}
+.bloque-day-add{
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px;color:var(--gray);
+  text-align:center;margin-top:4px;letter-spacing:.1em;
+}
+
+/* Step 5: Cierre */
+.cierre-astro{
+  background:var(--ochre-bg);
+  border-left:4px solid var(--ochre);
+  padding:18px 22px;margin-bottom:24px;
+  font-family:'Fraunces',serif;
+}
+.cierre-astro-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--ochre);font-weight:700;margin-bottom:10px;
+}
+.cierre-astro p{
+  font-style:italic;font-size:15px;line-height:1.45;
+  color:var(--brown);
+}
+.cierre-astro p + p{margin-top:8px}
+.intencion-field{
+  width:100%;
+  padding:16px 20px;
+  border:2px solid var(--line);
+  background:white;
+  font-family:'Fraunces',serif;font-style:italic;
+  font-size:17px;color:var(--brown);
+  resize:vertical;min-height:100px;
+  border-radius:0;
+}
+.intencion-field:focus{outline:none;border-color:var(--orange)}
+
+/* ============ MODAL BLOQUE ============ */
+.bloque-modal{
+  position:fixed;inset:0;
+  background:rgba(61,41,20,.75);
+  z-index:200;display:none;
+  align-items:center;justify-content:center;padding:20px;
+}
+.bloque-modal.open{display:flex}
+.bloque-modal-inner{
+  background:var(--cream);
+  border:1px solid var(--brown);
+  padding:32px;max-width:480px;width:100%;
+  position:relative;
+  box-shadow:0 20px 50px rgba(61,41,20,.3);
+}
+.bloque-modal-inner::before{
+  content:"";
+  position:absolute;top:0;left:0;right:0;height:5px;
+  background:var(--orange);
+}
+.bloque-modal h3{
+  font-family:'Fraunces',serif;
+  font-weight:900;font-style:italic;font-size:24px;
+  margin-bottom:18px;color:var(--brown);
+  letter-spacing:-0.01em;
+}
+.form-row{margin-bottom:14px}
+.form-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--brown-soft);font-weight:600;margin-bottom:6px;display:block;
+}
+.form-input,.form-select{
+  width:100%;
+  padding:9px 12px;
+  border:1px solid var(--line);
+  background:white;
+  font-family:'Inter',sans-serif;font-size:14px;
+  color:var(--brown);
+  border-radius:0;
+}
+.form-input:focus,.form-select:focus{outline:none;border-color:var(--orange)}
+.form-row-double{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-foot{
+  display:flex;justify-content:flex-end;gap:10px;margin-top:22px;
+}
+
+/* ============ LOADING ============ */
+.loading{
+  text-align:center;padding:60px 20px;
+  font-family:'Fraunces',serif;font-style:italic;
+  color:var(--brown-soft);
+}
+
+/* ============ TOAST ============ */
+.toast{
+  position:fixed;bottom:20px;left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--brown);color:var(--cream);
+  padding:12px 24px;
+  font-family:'Fraunces',serif;font-style:italic;font-size:14px;
+  z-index:300;opacity:0;
+  transition:all .3s;
+  border-left:3px solid var(--orange);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:720px){
+  .topbar-inner{gap:10px}
+  .clock-mini{gap:10px;width:100%;justify-content:space-between}
+  .clock-doing{flex-direction:column;gap:4px;font-size:11px}
+  .hoy-grid{grid-template-columns:1fr}
+  .rituales-hoy{grid-template-columns:1fr}
+  .rituales-config{grid-template-columns:1fr;gap:18px}
+  .checkin-grid{grid-template-columns:1fr;gap:14px}
+  .bloques-week-grid{grid-template-columns:repeat(7,1fr);gap:4px}
+  .bloque-day-cell{padding:6px 4px;min-height:120px}
+  .bloque-day-name{font-size:8px;letter-spacing:.08em}
+  .bloque-chip{font-size:9px;padding:3px 4px}
+  .wizard-body{padding:26px 22px}
+  .wizard-step h2{font-size:24px}
+  .ritual-banner-inner{flex-direction:column;align-items:flex-start}
+  .tab{padding:12px 14px;font-size:10px}
+  .form-row-double{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ TOPBAR ============ -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">Ritual · <em>Fri &amp; Fab</em></div>
+    <div class="clock-mini">
+      <div class="clock-time" id="clockTime">—</div>
+      <div class="clock-doing">
+        <span class="fab"><span class="who">Fab</span><span id="fabDoing">—</span></span>
+        <span class="fri"><span class="who">Fri</span><span id="friDoing">—</span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TABS ============ -->
+<div class="tabs">
+  <button class="tab active" data-tab="hoy">◆ Hoy</button>
+  <button class="tab" data-tab="semana">◆ Semana</button>
+  <button class="tab" data-tab="rituales">◆ Rituales</button>
+</div>
+
+<!-- ============ PANEL HOY ============ -->
+<div class="panel active" id="panel-hoy">
+  <div class="wrap">
+    <div class="section-kicker" id="hoyKicker">Tu día</div>
+    <h1 class="section-title">El día <em id="hoyDay">de hoy.</em></h1>
+    <p class="section-lead" id="hoyLead">Lo que armaron para hoy, con la línea de "ahora" marcada. Abajo, los rituales.</p>
+
+    <div id="hoyContent"></div>
+    <div class="rituales-hoy" id="ritualesHoy"></div>
+  </div>
+</div>
+
+<!-- ============ PANEL SEMANA ============ -->
+<div class="panel" id="panel-semana">
+  <div class="wrap">
+    <div id="semanaBannerHolder"></div>
+    <div class="semana-header">
+      <div>
+        <div class="section-kicker">Semana</div>
+        <h1 class="section-title">La <em id="semanaTitle">semana</em>.</h1>
+        <div class="semana-info" id="semanaInfo">—</div>
+      </div>
+      <button class="btn ghost small" onclick="openWizard()">↺ Replanificar</button>
+    </div>
+
+    <div id="prioridadesHolder"></div>
+    <div class="dias-grid" id="diasGrid"></div>
+  </div>
+</div>
+
+<!-- ============ PANEL RITUALES ============ -->
+<div class="panel" id="panel-rituales">
+  <div class="wrap">
+    <div class="section-kicker">Configurar</div>
+    <h1 class="section-title">Los <em>rituales</em>.</h1>
+    <p class="section-lead">Mañana y noche. Algunos compartidos, algunos propios. Editá lo que quieras: estas son sugerencias para arrancar, no reglas.</p>
+
+    <div class="rituales-config" id="ritualesConfig"></div>
+  </div>
+</div>
+
+<!-- ============ WIZARD MODAL ============ -->
+<div class="wizard-overlay" id="wizardOverlay">
+  <div class="wizard">
+    <div class="wizard-head">
+      <div class="wizard-progress" id="wizardProgress">
+        <div class="wizard-step-dot active"></div>
+        <div class="wizard-step-dot"></div>
+        <div class="wizard-step-dot"></div>
+        <div class="wizard-step-dot"></div>
+        <div class="wizard-step-dot"></div>
+      </div>
+      <button class="wizard-close" onclick="closeWizard()">×</button>
+    </div>
+    <div class="wizard-body">
+
+      <!-- STEP 1: CHECK-IN -->
+      <div class="wizard-step active" data-step="1">
+        <div class="wizard-step-kicker">PASO 01</div>
+        <h2>Cómo <em>venimos.</em></h2>
+        <p class="wizard-step-lead">Antes de planificar, leer el cuerpo. Sin esto, terminamos planificando para una versión ideal que no existe.</p>
+
+        <div class="checkin-grid">
+          <div class="checkin-col fab">
+            <h3>◆ <em>Fabri</em></h3>
+            <div class="slider-group">
+              <div class="slider-label">Físico <span class="val" id="fabFisicoVal">3</span></div>
+              <input type="range" min="1" max="5" value="3" class="slider-input" id="fabFisico">
+            </div>
+            <div class="slider-group">
+              <div class="slider-label">Emocional <span class="val" id="fabEmocionalVal">3</span></div>
+              <input type="range" min="1" max="5" value="3" class="slider-input" id="fabEmocional">
+            </div>
+            <textarea class="textarea-field" id="fabQueViene" placeholder="¿Qué se viene esta semana? (1-2 frases)" maxlength="240"></textarea>
+          </div>
+
+          <div class="checkin-col fri">
+            <h3>◆ <em>Frida</em></h3>
+            <div class="slider-group">
+              <div class="slider-label">Físico <span class="val" id="friFisicoVal">3</span></div>
+              <input type="range" min="1" max="5" value="3" class="slider-input" id="friFisico">
+            </div>
+            <div class="slider-group">
+              <div class="slider-label">Emocional <span class="val" id="friEmocionalVal">3</span></div>
+              <input type="range" min="1" max="5" value="3" class="slider-input" id="friEmocional">
+            </div>
+            <textarea class="textarea-field" id="friQueViene" placeholder="¿Qué se viene esta semana? (1-2 frases)" maxlength="240"></textarea>
+            <div class="ciclo-field">
+              Día del ciclo <input type="number" min="1" max="40" id="friCicloDia" placeholder="—">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: BRAIN DUMP -->
+      <div class="wizard-step" data-step="2">
+        <div class="wizard-step-kicker">PASO 02</div>
+        <h2>Vaciar la <em>cabeza.</em></h2>
+        <p class="wizard-step-lead">Todo lo que está dando vueltas. Sin orden, sin lógica. No estamos eligiendo nada todavía — solo vaciando.</p>
+
+        <div class="dump-tabs">
+          <button class="dump-tab fab active" data-dump="fab">Fabri</button>
+          <button class="dump-tab fri" data-dump="fri">Frida</button>
+          <button class="dump-tab compartido" data-dump="compartido">Compartido</button>
+        </div>
+
+        <div class="dump-panel active" data-dump-panel="fab">
+          <div class="dump-input-row">
+            <input type="text" class="dump-input" data-dump-input="fab" placeholder="Algo que está dando vueltas... (Enter agrega)">
+          </div>
+          <ul class="dump-list" data-dump-list="fab"></ul>
+        </div>
+        <div class="dump-panel" data-dump-panel="fri">
+          <div class="dump-input-row">
+            <input type="text" class="dump-input" data-dump-input="fri" placeholder="Algo que está dando vueltas... (Enter agrega)">
+          </div>
+          <ul class="dump-list" data-dump-list="fri"></ul>
+        </div>
+        <div class="dump-panel" data-dump-panel="compartido">
+          <div class="dump-input-row">
+            <input type="text" class="dump-input" data-dump-input="compartido" placeholder="Algo que está dando vueltas... (Enter agrega)">
+          </div>
+          <ul class="dump-list" data-dump-list="compartido"></ul>
+        </div>
+      </div>
+
+      <!-- STEP 3: PRIORIDADES -->
+      <div class="wizard-step" data-step="3">
+        <div class="wizard-step-kicker">PASO 03</div>
+        <h2>Las <em>prioridades.</em></h2>
+        <p class="wizard-step-lead">De la lluvia, 3 máximo cada uno y 2 compartidas como mucho. Si pasamos del límite, hay que soltar algo. El "por qué importa" es opcional pero ayuda.</p>
+
+        <div class="prio-edit-grid" id="prioEditGrid"></div>
+        <div id="prioWarning"></div>
+      </div>
+
+      <!-- STEP 4: BLOQUES -->
+      <div class="wizard-step" data-step="4">
+        <div class="wizard-step-kicker">PASO 04</div>
+        <h2>Bloques en la <em>semana.</em></h2>
+        <p class="wizard-step-lead">Tocá un día para agregar un bloque. Cada uno con su hora, asignado a una prioridad. Si no entra, no entra — mejor poco bien hecho que todo a medias.</p>
+
+        <div class="bloques-info">
+          <strong>Tip:</strong> antes de meter más cosas, mirá cuánto espacio dejaste para vos. El descanso también es un bloque.
+        </div>
+
+        <div class="bloques-week-grid" id="bloquesWeekGrid"></div>
+      </div>
+
+      <!-- STEP 5: CIERRE -->
+      <div class="wizard-step" data-step="5">
+        <div class="wizard-step-kicker">PASO 05</div>
+        <h2>La <em>intención.</em></h2>
+        <p class="wizard-step-lead">Una frase de cierre. No para mostrar, para anclar. ¿Con qué energía queremos arrancar esta semana?</p>
+
+        <div id="cierreAstroHolder"></div>
+
+        <textarea class="intencion-field" id="intencionField" placeholder="Esta semana queremos..."></textarea>
+      </div>
+
+    </div>
+    <div class="wizard-foot">
+      <button class="btn ghost small" id="wizardBack" onclick="wizardBack()">← Atrás</button>
+      <div style="flex:1;text-align:center;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--brown-soft);letter-spacing:.15em">
+        <span id="wizardStepNum">1</span> / 5
+      </div>
+      <button class="btn orange" id="wizardNext" onclick="wizardNext()">Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL BLOQUE ============ -->
+<div class="bloque-modal" id="bloqueModal">
+  <div class="bloque-modal-inner">
+    <h3 id="bloqueModalTitle">Nuevo bloque</h3>
+    <div class="form-row">
+      <label class="form-label">Prioridad</label>
+      <select class="form-select" id="bloquePrio"></select>
+    </div>
+    <div class="form-row-double">
+      <div class="form-row">
+        <label class="form-label">Hora inicio</label>
+        <input type="time" class="form-input" id="bloqueInicio">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Hora fin</label>
+        <input type="time" class="form-input" id="bloqueFin">
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Nota (opcional)</label>
+      <input type="text" class="form-input" id="bloqueNota" placeholder="Ej: en el café de la esquina">
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost small" onclick="closeBloqueModal()">Cancelar</button>
+      <button class="btn orange small" onclick="saveBloque()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ╔════════════════════════════════════════════╗
+// ║  SUPABASE INIT                             ║
+// ╚════════════════════════════════════════════╝
+const SB_URL = 'https://cpqglrqlthftbddexmss.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNwcWdscnFsdGhmdGJkZGV4bXNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4ODI4MTcsImV4cCI6MjA5NjQ1ODgxN30.WxbhfTtAPeVhtJhuR8Nv5GiKBqNknnD4fdrndWJIjrI';
+const sb = window.supabase.createClient(SB_URL, SB_KEY);
+
+// ╔════════════════════════════════════════════╗
+// ║  ESTADO GLOBAL                             ║
+// ╚════════════════════════════════════════════╝
+const state = {
+  currentTab: 'hoy',
+  currentWeekId: null,
+  semana: null,
+  prioridades: [],
+  bloques: [],
+  brainDump: [],
+  rituales: [],
+  ritualChecks: [],
+  wizardStep: 1,
+  wizardData: {},
+  selectedDayForBloque: null,
+  editingBloqueId: null
+};
+
+// ╔════════════════════════════════════════════╗
+// ║  HELPERS DE FECHAS                         ║
+// ╚════════════════════════════════════════════╝
+function getISOWeekId(d){
+  const date = new Date(d.valueOf());
+  date.setHours(0,0,0,0);
+  date.setDate(date.getDate() + 3 - (date.getDay() + 6) % 7);
+  const week1 = new Date(date.getFullYear(),0,4);
+  const weekNum = 1 + Math.round(((date - week1)/86400000 - 3 + (week1.getDay()+6)%7)/7);
+  return date.getFullYear() + '-W' + String(weekNum).padStart(2,'0');
+}
+
+function getMonday(d){
+  const date = new Date(d);
+  const day = date.getDay();
+  const diff = date.getDate() - day + (day === 0 ? -6 : 1);
+  date.setDate(diff);
+  date.setHours(0,0,0,0);
+  return date;
+}
+
+function fmtDate(d){ return d.toISOString().split('T')[0]; }
+function getDayName(idx){ return ['lun','mar','mie','jue','vie','sab','dom'][idx]; }
+function getDayLong(idx){ return ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'][idx]; }
+function getDayIndex(name){ return ['lun','mar','mie','jue','vie','sab','dom'].indexOf(name); }
+
+function decToHHMM(dec){
+  const h = Math.floor(dec);
+  const m = Math.round((dec - h) * 60);
+  return String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0');
+}
+function hhmmToDec(s){
+  const [h,m] = s.split(':').map(Number);
+  return h + m/60;
+}
+
+function getCurrentWeekId(){
+  const now = new Date();
+  return getISOWeekId(now);
+}
+
+function getTodayName(){
+  const idx = (new Date().getDay() + 6) % 7;
+  return getDayName(idx);
+}
+
+// ╔════════════════════════════════════════════╗
+// ║  CALENDARIO ASTROLÓGICO                    ║
+// ╚════════════════════════════════════════════╝
+const astroEvents = [
+  {date:'2026-05-19', who:'fri', text:'1 año en Pareto. Día de renegociación.'},
+  {date:'2026-05-31', who:'both', text:'Blue Moon en Sagitario. Día de cierre y liberación.'},
+  {date:'2026-06-29', who:'general', text:'Mercurio Retrógrado arranca (hasta el 23 de julio). Evitar cierres grandes, contratos, decisiones definitivas.'},
+  {date:'2026-07-23', who:'general', text:'Mercurio directo. Empieza a fluir de nuevo.'},
+  {date:'2026-08-12', who:'fab', text:'Eclipse Solar en Leo sobre Sol de Fabri. Momento pivote.'},
+  {date:'2026-08-16', who:'fab', text:'Cumpleaños Fabri. Arranca año Júpiter Return (vínculo + cosecha).'},
+  {date:'2026-08-27', who:'fri', text:'Eclipse Lunar Piscis sobre ASC de Frida. Momento pivote evolutivo.'},
+  {date:'2026-10-03', who:'both', text:'Venus retrógrado arranca (hasta 13 nov). Evitar decisiones grandes en pareja, compras importantes.'},
+  {date:'2026-10-24', who:'both', text:'Mercurio Retrógrado en Escorpio (hasta 13 nov). Combinado con Venus Rx. Período muy denso, no decidir nada grande.'},
+  {date:'2026-11-13', who:'both', text:'Mercurio y Venus directos. Se destraba el período denso.'},
+  {date:'2026-12-19', who:'general', text:'Mercurio Retrógrado en Capricornio (hasta 8 ene 2027). Revisión de fin de año.'},
+  {date:'2027-01-28', who:'fri', text:'Cumpleaños Frida. Arranca año Géminis del salto público.'}
+];
+
+function getAstroForWeek(weekStart, weekEnd){
+  return astroEvents.filter(e => e.date >= weekStart && e.date <= weekEnd);
+}
+
+// ╔════════════════════════════════════════════╗
+// ║  CARGA DE DATOS                            ║
+// ╚════════════════════════════════════════════╝
+async function loadAll(){
+  state.currentWeekId = getCurrentWeekId();
+
+  try {
+    const {data: semanas} = await sb.from('semanas').select('*').eq('id', state.currentWeekId);
+    state.semana = semanas && semanas[0] ? semanas[0] : null;
+
+    const {data: prios} = await sb.from('prioridades').select('*').eq('semana_id', state.currentWeekId).order('orden');
+    state.prioridades = prios || [];
+
+    const {data: bloqs} = await sb.from('bloques').select('*').eq('semana_id', state.currentWeekId);
+    state.bloques = bloqs || [];
+
+    const {data: bd} = await sb.from('brain_dump').select('*').eq('archivado', false).order('creada_at', {ascending:false});
+    state.brainDump = bd || [];
+
+    const {data: rits} = await sb.from('rituales').select('*').eq('activo', true).order('orden');
+    state.rituales = rits || [];
+
+    const today = fmtDate(new Date());
+    const {data: checks} = await sb.from('ritual_checks').select('*').eq('fecha', today);
+    state.ritualChecks = checks || [];
+
+    renderAll();
+    setupRealtime();
+  } catch(e){
+    console.error('Error loading:', e);
+    toast('Error cargando datos. Revisá la conexión.');
+  }
+}
+
+function setupRealtime(){
+  if(state._rtSetup) return;
+  sb.channel('all-changes')
+    .on('postgres_changes', {event:'*', schema:'public'}, () => loadAll())
+    .subscribe();
+  state._rtSetup = true;
+}
+
+// ╔════════════════════════════════════════════╗
+// ║  RENDER GENERAL                            ║
+// ╚════════════════════════════════════════════╝
+function renderAll(){
+  renderClock();
+  renderHoy();
+  renderSemana();
+  renderRituales();
+  checkRitualBanner();
+}
+
+// ╔════════════════════════════════════════════╗
+// ║  RELOJ                                     ║
+// ╚════════════════════════════════════════════╝
+function renderClock(){
+  const now = new Date();
+  document.getElementById('clockTime').textContent =
+    now.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
+
+  const today = getTodayName();
+  const h = now.getHours() + now.getMinutes()/60;
+
+  const fabBloques = state.bloques.filter(b => b.dia === today && (getPrioOwner(b.prioridad_id) === 'fab' || getPrioOwner(b.prioridad_id) === 'compartido'));
+  const friBloques = state.bloques.filter(b => b.dia === today && (getPrioOwner(b.prioridad_id) === 'fri' || getPrioOwner(b.prioridad_id) === 'compartido'));
+
+  const fabNow = fabBloques.find(b => h >= parseFloat(b.hora_inicio) && h < parseFloat(b.hora_fin));
+  const friNow = friBloques.find(b => h >= parseFloat(b.hora_inicio) && h < parseFloat(b.hora_fin));
+
+  document.getElementById('fabDoing').textContent = fabNow ? getPrioTitle(fabNow.prioridad_id) : 'libre';
+  document.getElementById('friDoing').textContent = friNow ? getPrioTitle(friNow.prioridad_id) : 'libre';
+}
+
+function getPrioOwner(prioId){
+  const p = state.prioridades.find(x => x.id === prioId);
+  return p ? p.duenio : null;
+}
+function getPrioTitle(prioId){
+  const p = state.prioridades.find(x => x.id === prioId);
+  return p ? p.titulo : '—';
+}
+
+// ╔════════════════════════════════════════════╗
+// ║  PANEL HOY                                 ║
+// ╚════════════════════════════════════════════╝
+function renderHoy(){
+  const today = getTodayName();
+  const todayIdx = ['lun','mar','mie','jue','vie','sab','dom'].indexOf(today);
+  const todayDate = new Date();
+  document.getElementById('hoyDay').textContent = getDayLong(todayIdx).toLowerCase() + '.';
+
+  const dateStr = todayDate.toLocaleDateString('es-AR',{day:'numeric', month:'long'});
+  document.getElementById('hoyKicker').textContent = dateStr;
+
+  const fabBloques = state.bloques
+    .filter(b => b.dia === today && (getPrioOwner(b.prioridad_id) === 'fab' || getPrioOwner(b.prioridad_id) === 'compartido'))
+    .sort((a,b) => parseFloat(a.hora_inicio) - parseFloat(b.hora_inicio));
+  const friBloques = state.bloques
+    .filter(b => b.dia === today && (getPrioOwner(b.prioridad_id) === 'fri' || getPrioOwner(b.prioridad_id) === 'compartido'))
+    .sort((a,b) => parseFloat(a.hora_inicio) - parseFloat(b.hora_inicio));
+
+  const now = new Date();
+  const nowDec = now.getHours() + now.getMinutes()/60;
+
+  const renderCol = (bloques, owner) => {
+    if(!bloques.length) return '<div class="dia-empty">Sin bloques planeados</div>';
+    return bloques.map(b => {
+      const isNow = nowDec >= parseFloat(b.hora_inicio) && nowDec < parseFloat(b.hora_fin);
+      return `
+        <div class="bloque-mini ${isNow ? 'now ' + owner : ''}">
+          <div class="bloque-mini-hora">${decToHHMM(b.hora_inicio)}–${decToHHMM(b.hora_fin)}</div>
+          <div style="flex:1">
+            <div class="bloque-mini-title">${escapeHtml(getPrioTitle(b.prioridad_id))}</div>
+            ${b.nota ? `<div class="bloque-mini-nota">${escapeHtml(b.nota)}</div>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  };
+
+  document.getElementById('hoyContent').innerHTML = `
+    <div class="hoy-grid">
+      <div class="hoy-col fab">
+        <h3>◆ FABRI · HOY</h3>
+        ${renderCol(fabBloques, 'fab')}
+      </div>
+      <div class="hoy-col fri">
+        <h3>◆ FRIDA · HOY</h3>
+        ${renderCol(friBloques, 'fri')}
+      </div>
+    </div>
+  `;
+
+  renderRitualesHoy();
+}
+
+function renderRitualesHoy(){
+  const checkedSet = new Set(state.ritualChecks.filter(c => c.hecho).map(c => c.ritual_id));
+
+  const renderRitualGroup = (momento, momentoLabel) => {
+    const compartidos = state.rituales.filter(r => r.momento === momento && r.duenio === 'compartido');
+    const fabRit = state.rituales.filter(r => r.momento === momento && r.duenio === 'fab');
+    const friRit = state.rituales.filter(r => r.momento === momento && r.duenio === 'fri');
+
+    const renderItems = (items) => items.map(r => {
+      const checked = checkedSet.has(r.id);
+      return `
+        <label class="ritual-item ${checked ? 'checked' : ''}">
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleRitualCheck('${r.id}', this.checked)">
+          <span class="ritual-item-label">${escapeHtml(r.titulo)}</span>
+        </label>
+      `;
+    }).join('');
+
+    return `
+      <div class="ritual-block">
+        <h3>${momentoLabel}</h3>
+        ${compartidos.length ? `<div class="ritual-section"><div class="ritual-section-label compartido">◆ JUNTOS</div>${renderItems(compartidos)}</div>` : ''}
+        ${fabRit.length ? `<div class="ritual-section"><div class="ritual-section-label fab">◆ FABRI</div>${renderItems(fabRit)}</div>` : ''}
+        ${friRit.length ? `<div class="ritual-section"><div class="ritual-section-label fri">◆ FRIDA</div>${renderItems(friRit)}</div>` : ''}
+        ${(!compartidos.length && !fabRit.length && !friRit.length) ? '<div class="dia-empty">Configurá rituales en la pestaña Rituales</div>' : ''}
+      </div>
+    `;
+  };
+
+  document.getElementById('ritualesHoy').innerHTML =
+    renderRitualGroup('mañana', 'Al <em>despertar</em>') +
+    renderRitualGroup('noche', 'Antes de <em>dormir</em>');
+}
+
+async function toggleRitualCheck(ritualId, checked){
+  const today = fmtDate(new Date());
+  if(checked){
+    const existing = state.ritualChecks.find(c => c.ritual_id === ritualId);
+    if(existing){
+      await sb.from('ritual_checks').update({hecho:true}).eq('id', existing.id);
+    } else {
+      await sb.from('ritual_checks').insert({ritual_id:ritualId, fecha:today, hecho:true});
+    }
+  } else {
+    await sb.from('ritual_checks').delete().eq('ritual_id', ritualId).eq('fecha', today);
+  }
+  await loadAll();
+}
+
+// ╔════════════════════════════════════════════╗
+// ║  PANEL SEMANA                              ║
+// ╚════════════════════════════════════════════╝
+function renderSemana(){
+  const monday = getMonday(new Date());
+  const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
+
+  document.getElementById('semanaTitle').textContent = state.currentWeekId;
+  document.getElementById('semanaInfo').innerHTML =
+    `<strong>${monday.toLocaleDateString('es-AR',{day:'numeric',month:'short'})}</strong> → <strong>${sunday.toLocaleDateString('es-AR',{day:'numeric',month:'short'})}</strong>`;
+
+  renderPrioridadesBar();
+
+  const today = getTodayName();
+  const grid = document.getElementById('diasGrid');
+  let html = '';
+  for(let i=0; i<7; i++){
+    const dayName = getDayName(i);
+    const dayDate = new Date(monday); dayDate.setDate(monday.getDate() + i);
+    const isToday = dayName === today;
+
+    const dayBloques = state.bloques
+      .filter(b => b.dia === dayName)
+      .sort((a,b) => parseFloat(a.hora_inicio) - parseFloat(b.hora_inicio));
+
+    let bloquesHtml = '';
+    if(dayBloques.length){
+      bloquesHtml = dayBloques.map(b => {
+        const owner = getPrioOwner(b.prioridad_id);
+        return `
+          <div class="bloque-row">
+            <span class="bloque-dot ${owner}"></span>
+            <div class="bloque-hora">${decToHHMM(b.hora_inicio)}–${decToHHMM(b.hora_fin)}</div>
+            <div class="bloque-body">
+              <div class="bloque-titulo">${escapeHtml(getPrioTitle(b.prioridad_id))}</div>
+              ${b.nota ? `<div class="bloque-nota">${escapeHtml(b.nota)}</div>` : ''}
+            </div>
+            <button class="bloque-delete" onclick="deleteBloque('${b.id}')">×</button>
+          </div>
+        `;
+      }).join('');
+    } else {
+      bloquesHtml = '<div class="dia-empty">Día libre</div>';
+    }
+
+    html += `
+      <div class="dia-card ${isToday ? 'hoy' : ''}">
+        <div class="dia-head">
+          <div class="dia-nombre">${getDayLong(i)}</div>
+          <div class="dia-fecha">${dayDate.getDate()}/${dayDate.getMonth()+1}</div>
+        </div>
+        ${bloquesHtml}
+        ${state.prioridades.length ? `<button class="dia-add" onclick="openBloqueModalFor('${dayName}')">+ Agregar bloque</button>` : ''}
+      </div>
+    `;
+  }
+  grid.innerHTML = html;
+}
+
+function renderPrioridadesBar(){
+  const holder = document.getElementById('prioridadesHolder');
+  if(!state.prioridades.length){
+    holder.innerHTML = `
+      <div class="prioridades-bar" style="text-align:center;padding:36px">
+        <p style="font-family:'Fraunces',serif;font-style:italic;color:var(--brown-soft);margin-bottom:18px;font-size:16px">
+          Todavía no hay plan para esta semana.
+        </p>
+        <button class="btn orange" onclick="openWizard()">Arrancar el ritual</button>
+      </div>
+    `;
+    return;
+  }
+
+  const renderGroup = (duenio, label) => {
+    const items = state.prioridades.filter(p => p.duenio === duenio);
+    if(!items.length) return '';
+    return items.map(p => `
+      <div class="prio-card ${duenio}">
+        <div class="prio-who">◆ ${label}</div>
+        <div class="prio-title">${escapeHtml(p.titulo)}</div>
+        ${p.por_que ? `<div class="prio-why">${escapeHtml(p.por_que)}</div>` : ''}
+      </div>
+    `).join('');
+  };
+
+  holder.innerHTML = `
+    <div class="prioridades-bar">
+      <h3>◆ PRIORIDADES DE LA SEMANA</h3>
+      <div class="prioridades-grid">
+        ${renderGroup('fab','FABRI')}
+        ${renderGroup('fri','FRIDA')}
+        ${renderGroup('compartido','COMPARTIDO')}
+      </div>
+      ${state.semana && state.semana.intencion ? `
+        <div class="intencion-box">❝ ${escapeHtml(state.semana.intencion)} ❞</div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function checkRitualBanner(){
+  const now = new Date();
+  const day = now.getDay();
+  const hour = now.getHours();
+
+  const isDomingo = day === 0;
+  const isLunesTempr = day === 1 && hour < 6;
+  const noHayPlan = !state.semana && !state.prioridades.length;
+
+  const holder = document.getElementById('semanaBannerHolder');
+
+  if((isDomingo || isLunesTempr) && noHayPlan){
+    holder.innerHTML = `
+      <div class="ritual-banner">
+        <div class="ritual-banner-inner">
+          <div class="ritual-banner-text">
+            <div class="ritual-banner-kicker">RITUAL DOMINICAL</div>
+            <h2>Es momento de planificar la semana.</h2>
+            <p>Cinco pasos para arrancar la semana sin pilotear ciego. Aprox 15-20 min.</p>
+          </div>
+          <button class="btn orange" onclick="openWizard()">Arrancar ritual →</button>
+        </div>
+      </div>
+    `;
+  } else {
+    holder.innerHTML = '';
+  }
+}
+
+// ╔════════════════════════════════════════════╗
+// ║  PANEL RITUALES (CONFIG)                   ║
+// ╚════════════════════════════════════════════╝
+function renderRituales(){
+  const container = document.getElementById('ritualesConfig');
+
+  const renderMomento = (momento, momentoLabel, momentoLead) => {
+    const renderList = (duenio, label) => {
+      const items = state.rituales.filter(r => r.momento === momento && r.duenio === duenio);
+      const itemsHtml = items.map(r => `
+        <div class="ritual-config-item" data-id="${r.id}">
+          <input type="text" value="${escapeHtml(r.titulo)}" onblur="updateRitualTitle('${r.id}', this.value)">
+          <button class="ritual-config-del" onclick="deleteRitual('${r.id}')">×</button>
+        </div>
+      `).join('');
+      return `
+        <div class="ritual-list-config">
+          <div class="ritual-list-config-head ${duenio}">
+            <span>◆ ${label}</span>
+            <span>${items.length}</span>
+          </div>
+          ${itemsHtml}
+          <div class="ritual-add-form">
+            <input type="text" class="ritual-add-input" placeholder="Nuevo ritual..." id="ritualAdd-${momento}-${duenio}" onkeydown="if(event.key==='Enter')addRitual('${momento}','${duenio}')">
+            <button class="ritual-add-btn" onclick="addRitual('${momento}','${duenio}')">+</button>
+          </div>
+        </div>
+      `;
+    };
+
+    return `
+      <div class="ritual-momento">
+        <div class="ritual-momento-title">${momentoLabel}</div>
+        <div class="ritual-momento-lead">${momentoLead}</div>
+        ${renderList('compartido','COMPARTIDOS')}
+        ${renderList('fab','FABRI')}
+        ${renderList('fri','FRIDA')}
+      </div>
+    `;
+  };
+
+  container.innerHTML =
+    renderMomento('mañana', '<em>Mañana</em>', 'Lo que abre el día. Antes de meternos en lo de afuera.') +
+    renderMomento('noche', '<em>Noche</em>', 'Cierre del día. Bajar la frecuencia antes de dormir.');
+}
+
+async function addRitual(momento, duenio){
+  const input = document.getElementById(`ritualAdd-${momento}-${duenio}`);
+  const titulo = input.value.trim();
+  if(!titulo) return;
+  const orden = state.rituales.filter(r => r.momento === momento && r.duenio === duenio).length + 1;
+  await sb.from('rituales').insert({momento, duenio, titulo, orden, activo:true});
+  input.value = '';
+  await loadAll();
+}
+
+async function deleteRitual(id){
+  if(!confirm('¿Eliminar este ritual?')) return;
+  await sb.from('rituales').update({activo:false}).eq('id', id);
+  await loadAll();
+}
+
+async function updateRitualTitle(id, titulo){
+  if(!titulo.trim()) return;
+  await sb.from('rituales').update({titulo:titulo.trim()}).eq('id', id);
+}
+
+// ╔════════════════════════════════════════════╗
+// ║  WIZARD                                    ║
+// ╚════════════════════════════════════════════╝
+function openWizard(){
+  state.wizardStep = 1;
+  state.wizardData = {
+    fabFisico:3, fabEmocional:3, fabQueViene:'',
+    friFisico:3, friEmocional:3, friQueViene:'', friCicloDia:null,
+    selectedDump:'fab',
+    seleccionadosPrio: new Set(),
+    porQue: {},
+    bloquesTemp: [],
+    intencion:''
+  };
+
+  if(state.semana){
+    Object.assign(state.wizardData, {
+      fabFisico: state.semana.fab_fisico || 3,
+      fabEmocional: state.semana.fab_emocional || 3,
+      fabQueViene: state.semana.fab_que_viene || '',
+      friFisico: state.semana.fri_fisico || 3,
+      friEmocional: state.semana.fri_emocional || 3,
+      friQueViene: state.semana.fri_que_viene || '',
+      friCicloDia: state.semana.fri_ciclo_dia,
+      intencion: state.semana.intencion || ''
+    });
+  }
+
+  document.getElementById('fabFisico').value = state.wizardData.fabFisico;
+  document.getElementById('fabEmocional').value = state.wizardData.fabEmocional;
+  document.getElementById('fabQueViene').value = state.wizardData.fabQueViene;
+  document.getElementById('friFisico').value = state.wizardData.friFisico;
+  document.getElementById('friEmocional').value = state.wizardData.friEmocional;
+  document.getElementById('friQueViene').value = state.wizardData.friQueViene;
+  document.getElementById('friCicloDia').value = state.wizardData.friCicloDia || '';
+  document.getElementById('intencionField').value = state.wizardData.intencion;
+  updateSliderVals();
+
+  state.wizardData.existingPrios = state.prioridades.map(p => ({...p, id:p.id, fromDump:false}));
+
+  renderDumpList('fab');
+  renderDumpList('fri');
+  renderDumpList('compartido');
+
+  document.getElementById('wizardOverlay').classList.add('open');
+  updateWizardUI();
+}
+
+function closeWizard(){
+  document.getElementById('wizardOverlay').classList.remove('open');
+}
+
+function updateWizardUI(){
+  document.querySelectorAll('.wizard-step').forEach(el => {
+    el.classList.toggle('active', parseInt(el.dataset.step) === state.wizardStep);
+  });
+  const dots = document.querySelectorAll('.wizard-step-dot');
+  dots.forEach((d, i) => {
+    d.classList.remove('active','done');
+    if(i+1 < state.wizardStep) d.classList.add('done');
+    else if(i+1 === state.wizardStep) d.classList.add('active');
+  });
+  document.getElementById('wizardStepNum').textContent = state.wizardStep;
+  document.getElementById('wizardBack').style.visibility = state.wizardStep === 1 ? 'hidden' : 'visible';
+  document.getElementById('wizardNext').textContent = state.wizardStep === 5 ? 'Guardar semana ✓' : 'Siguiente →';
+
+  if(state.wizardStep === 3) renderPrioEdit();
+  if(state.wizardStep === 4) renderBloquesEdit();
+  if(state.wizardStep === 5) renderCierreAstro();
+}
+
+function wizardBack(){
+  if(state.wizardStep > 1) state.wizardStep--;
+  updateWizardUI();
+}
+
+async function wizardNext(){
+  if(state.wizardStep === 1){
+    state.wizardData.fabFisico = parseInt(document.getElementById('fabFisico').value);
+    state.wizardData.fabEmocional = parseInt(document.getElementById('fabEmocional').value);
+    state.wizardData.fabQueViene = document.getElementById('fabQueViene').value;
+    state.wizardData.friFisico = parseInt(document.getElementById('friFisico').value);
+    state.wizardData.friEmocional = parseInt(document.getElementById('friEmocional').value);
+    state.wizardData.friQueViene = document.getElementById('friQueViene').value;
+    state.wizardData.friCicloDia = document.getElementById('friCicloDia').value ? parseInt(document.getElementById('friCicloDia').value) : null;
+  }
+  if(state.wizardStep === 5){
+    state.wizardData.intencion = document.getElementById('intencionField').value;
+    await saveWizardData();
+    return;
+  }
+  if(state.wizardStep < 5){
+    state.wizardStep++;
+    updateWizardUI();
+  }
+}
+
+function updateSliderVals(){
+  ['fabFisico','fabEmocional','friFisico','friEmocional'].forEach(id => {
+    const el = document.getElementById(id+'Val');
+    if(el) el.textContent = document.getElementById(id).value;
+  });
+}
+
+document.querySelectorAll('.dump-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const dump = btn.dataset.dump;
+    document.querySelectorAll('.dump-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.dump-panel').forEach(p => p.classList.remove('active'));
+    document.querySelector(`[data-dump-panel="${dump}"]`).classList.add('active');
+    state.wizardData.selectedDump = dump;
+  });
+});
+
+document.querySelectorAll('.dump-input').forEach(input => {
+  input.addEventListener('keydown', async (e) => {
+    if(e.key === 'Enter' && input.value.trim()){
+      const duenio = input.dataset.dumpInput;
+      const texto = input.value.trim();
+      await sb.from('brain_dump').insert({duenio, texto});
+      input.value = '';
+      const {data: bd} = await sb.from('brain_dump').select('*').eq('archivado', false).order('creada_at', {ascending:false});
+      state.brainDump = bd || [];
+      renderDumpList(duenio);
+    }
+  });
+});
+
+function renderDumpList(duenio){
+  const list = document.querySelector(`[data-dump-list="${duenio}"]`);
+  const items = state.brainDump.filter(i => i.duenio === duenio);
+  if(!items.length){
+    list.innerHTML = '<div class="dump-empty">Vacío. Soltá lo que esté dando vueltas.</div>';
+    return;
+  }
+  list.innerHTML = items.map(i => {
+    const isSelected = state.wizardData.seleccionadosPrio.has(i.id);
+    return `
+      <li class="dump-item ${isSelected ? 'selected' : ''}">
+        <span class="dump-item-text">${escapeHtml(i.texto)}</span>
+        <div class="dump-item-actions">
+          <button class="dump-action-btn star ${isSelected ? 'active' : ''}" onclick="togglePrio('${i.id}')" title="${isSelected ? 'Quitar de prioridades' : 'Marcar como prioridad'}">★</button>
+          <button class="dump-action-btn" onclick="deleteDumpItem('${i.id}')">×</button>
+        </div>
+      </li>
+    `;
+  }).join('');
+}
+
+function togglePrio(id){
+  if(state.wizardData.seleccionadosPrio.has(id)){
+    state.wizardData.seleccionadosPrio.delete(id);
+  } else {
+    state.wizardData.seleccionadosPrio.add(id);
+  }
+  renderDumpList(state.wizardData.selectedDump);
+}
+
+async function deleteDumpItem(id){
+  await sb.from('brain_dump').update({archivado:true}).eq('id', id);
+  state.wizardData.seleccionadosPrio.delete(id);
+  const {data: bd} = await sb.from('brain_dump').select('*').eq('archivado', false).order('creada_at', {ascending:false});
+  state.brainDump = bd || [];
+  renderDumpList(state.wizardData.selectedDump);
+}
+
+function renderPrioEdit(){
+  const container = document.getElementById('prioEditGrid');
+  const warning = document.getElementById('prioWarning');
+  const selectedItems = state.brainDump.filter(i => state.wizardData.seleccionadosPrio.has(i.id));
+  const existingPrios = state.wizardData.existingPrios || [];
+
+  const grouped = {fab:[], fri:[], compartido:[]};
+
+  selectedItems.forEach(i => {
+    grouped[i.duenio].push({
+      _tempId: i.id,
+      fromDump: true,
+      duenio: i.duenio,
+      titulo: i.texto,
+      por_que: state.wizardData.porQue[i.id] || ''
+    });
+  });
+  if(!selectedItems.length){
+    existingPrios.forEach(p => grouped[p.duenio].push(p));
+  }
+
+  const limits = {fab:3, fri:3, compartido:2};
+  const labels = {fab:'FABRI', fri:'FRIDA', compartido:'COMPARTIDAS'};
+  let html = '';
+  let hasOverLimit = false;
+
+  ['fab','fri','compartido'].forEach(d => {
+    const items = grouped[d];
+    const overLimit = items.length > limits[d];
+    if(overLimit) hasOverLimit = true;
+    html += `
+      <div class="prio-edit-section ${d}">
+        <h4>◆ ${labels[d]} <span class="count">${items.length} / ${limits[d]}</span></h4>
+        ${items.length ? items.map(item => `
+          <div class="prio-edit-item">
+            <div class="prio-edit-item-body">
+              <div class="prio-edit-item-title">${escapeHtml(item.titulo)}</div>
+              <input type="text" class="prio-edit-item-why" placeholder="¿Por qué importa? (opcional)" value="${escapeHtml(item.por_que || '')}" onblur="updatePrioWhy('${item._tempId || item.id}', this.value, ${!!item.fromDump})">
+            </div>
+            <button class="prio-edit-item-del" onclick="removePrio('${item._tempId || item.id}', ${!!item.fromDump})">×</button>
+          </div>
+        `).join('') : '<div class="prio-empty-mini">Sin prioridades · marcá items en el paso anterior con ★</div>'}
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+  warning.innerHTML = hasOverLimit ? `<div class="prio-warn">Te pasaste del límite en algún grupo. La idea es elegir, no sumar. ¿Qué sale?</div>` : '';
+}
+
+function updatePrioWhy(id, value, fromDump){
+  if(fromDump){
+    state.wizardData.porQue[id] = value;
+  } else {
+    sb.from('prioridades').update({por_que:value}).eq('id', id);
+  }
+}
+
+function removePrio(id, fromDump){
+  if(fromDump){
+    state.wizardData.seleccionadosPrio.delete(id);
+  } else {
+    sb.from('prioridades').delete().eq('id', id);
+    state.wizardData.existingPrios = state.wizardData.existingPrios.filter(p => p.id !== id);
+  }
+  renderPrioEdit();
+}
+
+function renderBloquesEdit(){
+  const grid = document.getElementById('bloquesWeekGrid');
+  const monday = getMonday(new Date());
+  const today = getTodayName();
+
+  const prioOptions = getAllWizardPrios();
+  if(!prioOptions.length){
+    grid.innerHTML = '<div class="prio-empty-mini">Necesitás al menos 1 prioridad antes de armar bloques. Volvé al paso anterior.</div>';
+    return;
+  }
+
+  let html = '';
+  for(let i=0; i<7; i++){
+    const dayName = getDayName(i);
+    const dayDate = new Date(monday); dayDate.setDate(monday.getDate() + i);
+    const dayShort = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'][i];
+
+    const savedBloques = state.bloques.filter(b => b.dia === dayName);
+    const tempBloques = state.wizardData.bloquesTemp.filter(b => b.dia === dayName);
+    const allBloques = [...savedBloques, ...tempBloques].sort((a,b) => parseFloat(a.hora_inicio) - parseFloat(b.hora_inicio));
+
+    html += `
+      <div class="bloque-day-cell ${dayName === today ? 'hoy' : ''}" onclick="openBloqueModalFor('${dayName}')">
+        <div class="bloque-day-name">${dayShort} ${dayDate.getDate()}</div>
+        <div class="bloque-day-content">
+          ${allBloques.map(b => {
+            const owner = b._owner || getPrioOwner(b.prioridad_id);
+            const title = b._title || getPrioTitle(b.prioridad_id);
+            return `
+              <div class="bloque-chip ${owner}">
+                <div class="bloque-chip-time">${decToHHMM(b.hora_inicio)}–${decToHHMM(b.hora_fin)}</div>
+                <div class="bloque-chip-title">${escapeHtml(title)}</div>
+              </div>
+            `;
+          }).join('')}
+          ${!allBloques.length ? '<div class="bloque-day-add">+ tocar</div>' : ''}
+        </div>
+      </div>
+    `;
+  }
+  grid.innerHTML = html;
+}
+
+function getAllWizardPrios(){
+  const selectedItems = state.brainDump.filter(i => state.wizardData.seleccionadosPrio.has(i.id));
+  const existingPrios = state.wizardData.existingPrios || [];
+  const fromDump = selectedItems.map(i => ({
+    id: '_temp_' + i.id,
+    titulo: i.texto,
+    duenio: i.duenio,
+    fromDump: true,
+    originalDumpId: i.id
+  }));
+  return fromDump.length ? fromDump : existingPrios;
+}
+
+function renderCierreAstro(){
+  const monday = getMonday(new Date());
+  const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
+  const events = getAstroForWeek(fmtDate(monday), fmtDate(sunday));
+
+  const holder = document.getElementById('cierreAstroHolder');
+  if(events.length){
+    holder.innerHTML = `
+      <div class="cierre-astro">
+        <div class="cierre-astro-label">◆ ESTA SEMANA EN EL CIELO</div>
+        ${events.map(e => `<p>${escapeHtml(e.text)}</p>`).join('')}
+      </div>
+    `;
+  } else {
+    holder.innerHTML = '';
+  }
+}
+
+async function saveWizardData(){
+  const weekId = state.currentWeekId;
+  const monday = getMonday(new Date());
+  const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
+
+  state.wizardData.intencion = document.getElementById('intencionField').value;
+
+  await sb.from('semanas').upsert({
+    id: weekId,
+    fecha_inicio: fmtDate(monday),
+    fecha_fin: fmtDate(sunday),
+    fri_fisico: state.wizardData.friFisico,
+    fri_emocional: state.wizardData.friEmocional,
+    fri_que_viene: state.wizardData.friQueViene,
+    fri_ciclo_dia: state.wizardData.friCicloDia,
+    fab_fisico: state.wizardData.fabFisico,
+    fab_emocional: state.wizardData.fabEmocional,
+    fab_que_viene: state.wizardData.fabQueViene,
+    intencion: state.wizardData.intencion,
+    actualizada_at: new Date().toISOString()
+  });
+
+  const selectedItems = state.brainDump.filter(i => state.wizardData.seleccionadosPrio.has(i.id));
+  const newPrioMap = {};
+
+  if(selectedItems.length){
+    await sb.from('prioridades').delete().eq('semana_id', weekId);
+    await sb.from('bloques').delete().eq('semana_id', weekId);
+
+    for(const item of selectedItems){
+      const {data} = await sb.from('prioridades').insert({
+        semana_id: weekId,
+        duenio: item.duenio,
+        titulo: item.texto,
+        por_que: state.wizardData.porQue[item.id] || null
+      }).select();
+      if(data && data[0]){
+        newPrioMap[item.id] = data[0].id;
+        await sb.from('brain_dump').update({convertido_en_prioridad:true, archivado:true}).eq('id', item.id);
+      }
+    }
+  }
+
+  for(const bt of state.wizardData.bloquesTemp){
+    let prioId = bt.prioridad_id;
+    if(bt._fromDumpId && newPrioMap[bt._fromDumpId]){
+      prioId = newPrioMap[bt._fromDumpId];
+    }
+    if(!prioId) continue;
+    await sb.from('bloques').insert({
+      semana_id: weekId,
+      prioridad_id: prioId,
+      dia: bt.dia,
+      hora_inicio: bt.hora_inicio,
+      hora_fin: bt.hora_fin,
+      nota: bt.nota || null
+    });
+  }
+
+  closeWizard();
+  toast('Semana guardada ✓');
+  await loadAll();
+  switchTab('semana');
+}
+
+function openBloqueModalFor(dia){
+  state.selectedDayForBloque = dia;
+  state.editingBloqueId = null;
+
+  const wizardOpen = document.getElementById('wizardOverlay').classList.contains('open');
+  const prios = wizardOpen && state.wizardData.seleccionadosPrio && state.wizardData.seleccionadosPrio.size > 0
+    ? getAllWizardPrios()
+    : state.prioridades.map(p => ({id:p.id, titulo:p.titulo, duenio:p.duenio, fromDump:false}));
+
+  const select = document.getElementById('bloquePrio');
+  if(!prios.length){
+    toast('Necesitás definir prioridades primero');
+    return;
+  }
+  const ownerLabels = {fab:'FABRI', fri:'FRIDA', compartido:'COMPARTIDO'};
+  select.innerHTML = prios.map(p =>
+    `<option value="${p.id}" data-from-dump="${p.fromDump || false}" data-original-dump-id="${p.originalDumpId || ''}">[${ownerLabels[p.duenio]}] ${escapeHtml(p.titulo)}</option>`
+  ).join('');
+
+  document.getElementById('bloqueInicio').value = '09:00';
+  document.getElementById('bloqueFin').value = '10:00';
+  document.getElementById('bloqueNota').value = '';
+  document.getElementById('bloqueModalTitle').textContent = `Nuevo bloque · ${getDayLong(getDayIndex(dia))}`;
+
+  document.getElementById('bloqueModal').classList.add('open');
+}
+
+function closeBloqueModal(){
+  document.getElementById('bloqueModal').classList.remove('open');
+}
+
+async function saveBloque(){
+  const prioSelect = document.getElementById('bloquePrio');
+  const selectedOpt = prioSelect.options[prioSelect.selectedIndex];
+  const prioId = prioSelect.value;
+  const fromDump = selectedOpt.dataset.fromDump === 'true';
+  const originalDumpId = selectedOpt.dataset.originalDumpId;
+  const inicio = hhmmToDec(document.getElementById('bloqueInicio').value);
+  const fin = hhmmToDec(document.getElementById('bloqueFin').value);
+  const nota = document.getElementById('bloqueNota').value.trim() || null;
+
+  if(fin <= inicio){
+    toast('La hora de fin tiene que ser después de la de inicio');
+    return;
+  }
+
+  const prios = getAllWizardPrios();
+  const fromList = prios.length ? prios : state.prioridades;
+  const prio = fromList.find(p => p.id === prioId);
+
+  const wizardOpen = document.getElementById('wizardOverlay').classList.contains('open');
+  if(wizardOpen){
+    state.wizardData.bloquesTemp.push({
+      dia: state.selectedDayForBloque,
+      hora_inicio: inicio,
+      hora_fin: fin,
+      nota: nota,
+      prioridad_id: fromDump ? null : prioId,
+      _fromDumpId: fromDump ? originalDumpId : null,
+      _owner: prio ? prio.duenio : null,
+      _title: prio ? prio.titulo : ''
+    });
+    renderBloquesEdit();
+  } else {
+    await sb.from('bloques').insert({
+      semana_id: state.currentWeekId,
+      prioridad_id: prioId,
+      dia: state.selectedDayForBloque,
+      hora_inicio: inicio,
+      hora_fin: fin,
+      nota: nota
+    });
+    await loadAll();
+  }
+
+  closeBloqueModal();
+  toast('Bloque agregado ✓');
+}
+
+async function deleteBloque(id){
+  if(!confirm('¿Eliminar este bloque?')) return;
+  await sb.from('bloques').delete().eq('id', id);
+  await loadAll();
+}
+
+// ╔════════════════════════════════════════════╗
+// ║  TAB SWITCHING                             ║
+// ╚════════════════════════════════════════════╝
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => switchTab(t.dataset.tab));
+});
+
+function switchTab(name){
+  state.currentTab = name;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+}
+
+// ╔════════════════════════════════════════════╗
+// ║  UTILS                                     ║
+// ╚════════════════════════════════════════════╝
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function escapeHtml(str){
+  if(!str) return '';
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+}
+
+// ╔════════════════════════════════════════════╗
+// ║  ARRANQUE                                  ║
+// ╚════════════════════════════════════════════╝
+loadAll();
+setInterval(renderClock, 30000);
+
+['fabFisico','fabEmocional','friFisico','friEmocional'].forEach(id => {
+  const el = document.getElementById(id);
+  if(el) el.addEventListener('input', updateSliderVals);
+});
+</script>
+
+</body>
+</html>
