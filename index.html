@@ -1266,7 +1266,8 @@ const state = {
   wizardStep: 1,
   wizardData: {},
   selectedDayForBloque: null,
-  editingBloqueId: null
+  editingBloqueId: null,
+  isSaving: false
 };
 
 // ╔════════════════════════════════════════════╗
@@ -1796,6 +1797,7 @@ function wizardBack(){
 }
 
 async function wizardNext(){
+  if(state.isSaving) return; // bloquear doble click mientras se guarda
   if(state.wizardStep === 1){
     state.wizardData.fabFisico = parseInt(document.getElementById('fabFisico').value);
     state.wizardData.fabEmocional = parseInt(document.getElementById('fabEmocional').value);
@@ -1835,15 +1837,26 @@ document.querySelectorAll('.dump-tab').forEach(btn => {
 });
 
 document.querySelectorAll('.dump-input').forEach(input => {
+  let processing = false;
   input.addEventListener('keydown', async (e) => {
-    if(e.key === 'Enter' && input.value.trim()){
+    if(e.key === 'Enter' && input.value.trim() && !processing){
+      processing = true;
+      input.disabled = true;
       const duenio = input.dataset.dumpInput;
       const texto = input.value.trim();
-      await sb.from('brain_dump').insert({duenio, texto});
-      input.value = '';
-      const {data: bd} = await sb.from('brain_dump').select('*').eq('archivado', false).order('creada_at', {ascending:false});
-      state.brainDump = bd || [];
-      renderDumpList(duenio);
+      try {
+        await sb.from('brain_dump').insert({duenio, texto});
+        input.value = '';
+        const {data: bd} = await sb.from('brain_dump').select('*').eq('archivado', false).order('creada_at', {ascending:false});
+        state.brainDump = bd || [];
+        renderDumpList(duenio);
+      } catch(err){
+        console.error('Error agregando al brain dump:', err);
+      } finally {
+        input.disabled = false;
+        processing = false;
+        input.focus();
+      }
     }
   });
 });
@@ -2029,68 +2042,97 @@ function renderCierreAstro(){
 }
 
 async function saveWizardData(){
-  const weekId = state.currentWeekId;
-  const monday = getMonday(new Date());
-  const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
+  if(state.isSaving) return; // doble protección
+  state.isSaving = true;
+  const btn = document.getElementById('wizardNext');
+  const backBtn = document.getElementById('wizardBack');
+  const originalText = btn ? btn.textContent : '';
+  if(btn){ btn.disabled = true; btn.textContent = 'Guardando...'; }
+  if(backBtn){ backBtn.disabled = true; }
 
-  state.wizardData.intencion = document.getElementById('intencionField').value;
+  try {
+    const weekId = state.currentWeekId;
+    const monday = getMonday(new Date());
+    const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
 
-  await sb.from('semanas').upsert({
-    id: weekId,
-    fecha_inicio: fmtDate(monday),
-    fecha_fin: fmtDate(sunday),
-    fri_fisico: state.wizardData.friFisico,
-    fri_emocional: state.wizardData.friEmocional,
-    fri_que_viene: state.wizardData.friQueViene,
-    fri_ciclo_dia: state.wizardData.friCicloDia,
-    fab_fisico: state.wizardData.fabFisico,
-    fab_emocional: state.wizardData.fabEmocional,
-    fab_que_viene: state.wizardData.fabQueViene,
-    intencion: state.wizardData.intencion,
-    actualizada_at: new Date().toISOString()
-  });
+    state.wizardData.intencion = document.getElementById('intencionField').value;
 
-  const selectedItems = state.brainDump.filter(i => state.wizardData.seleccionadosPrio.has(i.id));
-  const newPrioMap = {};
+    await sb.from('semanas').upsert({
+      id: weekId,
+      fecha_inicio: fmtDate(monday),
+      fecha_fin: fmtDate(sunday),
+      fri_fisico: state.wizardData.friFisico,
+      fri_emocional: state.wizardData.friEmocional,
+      fri_que_viene: state.wizardData.friQueViene,
+      fri_ciclo_dia: state.wizardData.friCicloDia,
+      fab_fisico: state.wizardData.fabFisico,
+      fab_emocional: state.wizardData.fabEmocional,
+      fab_que_viene: state.wizardData.fabQueViene,
+      intencion: state.wizardData.intencion,
+      actualizada_at: new Date().toISOString()
+    });
 
-  if(selectedItems.length){
-    await sb.from('prioridades').delete().eq('semana_id', weekId);
-    await sb.from('bloques').delete().eq('semana_id', weekId);
+    // Deduplicar selectedItems por id antes de procesar (defensa extra)
+    const selectedIdsArray = Array.from(state.wizardData.seleccionadosPrio);
+    const seenIds = new Set();
+    const selectedItems = [];
+    for(const id of selectedIdsArray){
+      if(seenIds.has(id)) continue;
+      seenIds.add(id);
+      const found = state.brainDump.find(i => i.id === id);
+      if(found) selectedItems.push(found);
+    }
 
-    for(const item of selectedItems){
-      const {data} = await sb.from('prioridades').insert({
-        semana_id: weekId,
-        duenio: item.duenio,
-        titulo: item.texto,
-        por_que: state.wizardData.porQue[item.id] || null
-      }).select();
-      if(data && data[0]){
-        newPrioMap[item.id] = data[0].id;
-        await sb.from('brain_dump').update({convertido_en_prioridad:true, archivado:true}).eq('id', item.id);
+    const newPrioMap = {};
+
+    if(selectedItems.length){
+      await sb.from('prioridades').delete().eq('semana_id', weekId);
+      await sb.from('bloques').delete().eq('semana_id', weekId);
+
+      for(const item of selectedItems){
+        const {data, error} = await sb.from('prioridades').insert({
+          semana_id: weekId,
+          duenio: item.duenio,
+          titulo: item.texto,
+          por_que: state.wizardData.porQue[item.id] || null
+        }).select();
+        if(error) throw error;
+        if(data && data[0]){
+          newPrioMap[item.id] = data[0].id;
+          await sb.from('brain_dump').update({convertido_en_prioridad:true, archivado:true}).eq('id', item.id);
+        }
       }
     }
-  }
 
-  for(const bt of state.wizardData.bloquesTemp){
-    let prioId = bt.prioridad_id;
-    if(bt._fromDumpId && newPrioMap[bt._fromDumpId]){
-      prioId = newPrioMap[bt._fromDumpId];
+    for(const bt of state.wizardData.bloquesTemp){
+      let prioId = bt.prioridad_id;
+      if(bt._fromDumpId && newPrioMap[bt._fromDumpId]){
+        prioId = newPrioMap[bt._fromDumpId];
+      }
+      if(!prioId) continue;
+      await sb.from('bloques').insert({
+        semana_id: weekId,
+        prioridad_id: prioId,
+        dia: bt.dia,
+        hora_inicio: bt.hora_inicio,
+        hora_fin: bt.hora_fin,
+        nota: bt.nota || null
+      });
     }
-    if(!prioId) continue;
-    await sb.from('bloques').insert({
-      semana_id: weekId,
-      prioridad_id: prioId,
-      dia: bt.dia,
-      hora_inicio: bt.hora_inicio,
-      hora_fin: bt.hora_fin,
-      nota: bt.nota || null
-    });
-  }
 
-  closeWizard();
-  toast('Semana guardada ✓');
-  await loadAll();
-  switchTab('semana');
+    closeWizard();
+    toast('Semana guardada ✓');
+    await loadAll();
+    switchTab('semana');
+  } catch(err){
+    console.error('Error guardando semana:', err);
+    toast('Error al guardar. Probá de nuevo.');
+    if(btn){ btn.textContent = originalText; }
+  } finally {
+    state.isSaving = false;
+    if(btn){ btn.disabled = false; }
+    if(backBtn){ backBtn.disabled = false; }
+  }
 }
 
 function openBloqueModalFor(dia){
